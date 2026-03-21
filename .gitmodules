@@ -154,3 +154,7 @@
 [submodule "generators/vexiiriscv"]
 	path = generators/vexiiriscv
 	url = https://github.com/ucb-bar/vexiiriscv-tile.git
+[submodule "generators/ntt-acc/tiny-ntt"]
+	path = generators/ntt-acc/tiny-ntt
+	url = https://github.com/orhosko/tiny-ntt
+	branch = inplace_twiddle

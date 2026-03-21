@@ -67,6 +67,7 @@ include $(base_dir)/generators/ibex/ibex.mk
 include $(base_dir)/generators/ara/ara.mk
 include $(base_dir)/generators/tracegen/tracegen.mk
 include $(base_dir)/generators/nvdla/nvdla.mk
+include $(base_dir)/generators/ntt-acc/ntt-acc.mk
 include $(base_dir)/tools/torture.mk
 
 #########################################################################################

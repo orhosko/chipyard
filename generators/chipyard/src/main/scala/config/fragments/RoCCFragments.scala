@@ -7,6 +7,7 @@ import freechips.rocketchip.tile._
 import freechips.rocketchip.diplomacy._
 
 import gemmini._
+import nttacc.NttRoCC
 
 import chipyard.{TestSuitesKey, TestSuiteHelper}
 
@@ -55,5 +56,12 @@ class WithCharacterCountRoCC(op: OpcodeSet = OpcodeSet.custom2) extends Config((
   case BuildRoCC => up(BuildRoCC) ++ Seq((p: Parameters) => {
     val counter = LazyModule(new CharacterCountExample(op)(p))
     counter
+  })
+})
+
+class WithNTTRoCC(op: OpcodeSet = OpcodeSet.custom0) extends Config((site, here, up) => {
+  case BuildRoCC => up(BuildRoCC) ++ Seq((p: Parameters) => {
+    val ntt = LazyModule(new NttRoCC(op)(p))
+    ntt
   })
 })
