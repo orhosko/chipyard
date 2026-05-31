@@ -125,7 +125,14 @@ include $(base_dir)/common.mk
 # copy from other directory
 #########################################################################################
 all_vsrcs := \
-	$(base_dir)/generators/rocket-chip-blocks/vsrc/SRLatch.v
+	$(base_dir)/generators/rocket-chip-blocks/vsrc/SRLatch.v \
+	$(base_dir)/generators/ntt-acc/tiny-ntt/rtl/ntt_cg_address_gen.v \
+	$(base_dir)/generators/ntt-acc/tiny-ntt/rtl/ntt_bank_switch.v \
+	$(base_dir)/generators/ntt-acc/tiny-ntt/rtl/ntt_coeff_banks.v \
+	$(base_dir)/generators/ntt-acc/tiny-ntt/rtl/ntt_coeff_bank_single.v \
+	$(base_dir)/generators/ntt-acc/tiny-ntt/rtl/bram_tdp.v \
+	$(base_dir)/generators/ntt-acc/tiny-ntt/rtl/twiddle_bram.v \
+	$(base_dir)/generators/ntt-acc/tiny-ntt/rtl/twiddle_bram_multiport.v
 
 #########################################################################################
 # vivado rules

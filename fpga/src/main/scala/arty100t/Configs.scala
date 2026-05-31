@@ -45,6 +45,19 @@ class RocketArty100TConfig extends Config(
   new chipyard.config.WithBroadcastManager ++ // no l2
   new chipyard.RocketConfig)
 
+class NTTRocketArty100TConfig extends Config(
+  new WithArty100TTweaks(freqMHz = 50) ++
+  new chipyard.config.WithBroadcastManager ++
+  new chipyard.config.WithNTTRoCC ++
+  new freechips.rocketchip.rocket.WithNHugeCores(1) ++
+  new chipyard.config.AbstractConfig)
+
+class NTTTinyRocketArty100TConfig extends Config(
+  new WithArty100TTweaks(freqMHz = 50) ++
+  new chipyard.config.WithBroadcastManager ++
+  new chipyard.config.WithNTTRoCC ++
+  new chipyard.TinyRocketConfig)
+
 class NoCoresArty100TConfig extends Config(
   new WithArty100TTweaks ++
   new chipyard.config.WithBroadcastManager ++ // no l2

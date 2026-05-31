@@ -18,6 +18,7 @@
 #define NTT_STATUS_INV_STARTED 0x800
 
 #define NTT_STATE_DONE 10
+#define NTT_N 4096
 
 static inline void ntt_load_a(uint64_t addr, uint64_t data)
 {
@@ -89,10 +90,10 @@ static uint32_t mod_q(int64_t value)
 
 int main(void)
 {
-	uint32_t poly_a[256] = {0};
-	uint32_t poly_b[256] = {0};
-	uint32_t expected[256] = {0};
-	uint32_t got[256] = {0};
+	static uint32_t poly_a[NTT_N] = {0};
+	static uint32_t poly_b[NTT_N] = {0};
+	static uint32_t expected[NTT_N] = {0};
+	static uint32_t got[NTT_N] = {0};
 
 	poly_a[0] = 1;
 	poly_a[1] = 2;
@@ -106,7 +107,7 @@ int main(void)
 		}
 	}
 
-	for (uint32_t i = 0; i < 256; i++) {
+	for (uint32_t i = 0; i < NTT_N; i++) {
 		ntt_load_a(i, poly_a[i]);
 		ntt_load_b(i, poly_b[i]);
 	}
@@ -120,12 +121,12 @@ int main(void)
 	ntt_start();
 
 	printf("ntt input a (nonzero):\n");
-	for (uint32_t i = 0; i < 256; i++) {
+	for (uint32_t i = 0; i < NTT_N; i++) {
 		if (poly_a[i] != 0)
 			printf("  a[%u]=%u\n", i, poly_a[i]);
 	}
 	printf("ntt input b (nonzero):\n");
-	for (uint32_t i = 0; i < 256; i++) {
+	for (uint32_t i = 0; i < NTT_N; i++) {
 		if (poly_b[i] != 0)
 			printf("  b[%u]=%u\n", i, poly_b[i]);
 	}
@@ -153,14 +154,14 @@ int main(void)
 	if (status & NTT_STATUS_BUSY)
 		return 1;
 
-	for (uint32_t i = 0; i < 256; i++) {
+	for (uint32_t i = 0; i < NTT_N; i++) {
 		got[i] = (uint32_t)ntt_read(i);
 	}
 	printf("ntt output (first 16):\n");
 	for (uint32_t i = 0; i < 16; i++) {
 		printf("  out[%u]=%u expected[%u]=%u\n", i, got[i], i, expected[i]);
 	}
-	for (uint32_t i = 0; i < 256; i++) {
+	for (uint32_t i = 0; i < NTT_N; i++) {
 		if (got[i] != expected[i]) {
 			printf("ntt mismatch idx=%u got=%u expected=%u\n", i, got[i], expected[i]);
 			return 2;

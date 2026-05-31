@@ -42,6 +42,13 @@ class RocketNexysVideoConfig extends Config(
   new WithNexysVideoTweaks ++
   new chipyard.config.WithBroadcastManager ++ // no l2
   new chipyard.RocketConfig)
+
+class NTTRocketNexysVideoConfig extends Config(
+  new WithNexysVideoTweaks(freqMHz = 50) ++
+  new chipyard.config.WithBroadcastManager ++
+  new chipyard.config.WithNTTRoCC ++
+  new freechips.rocketchip.rocket.WithNHugeCores(1) ++
+  new chipyard.config.AbstractConfig)
 // DOC include end: WithNexysVideoTweaks and Rocket
 
 // DOC include start: WithTinyNexysVideoTweaks and Rocket

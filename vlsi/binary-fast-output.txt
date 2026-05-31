@@ -1,0 +1,16 @@
+Running with RISCV=/home/berkay/Documents/projects/chipyard/.conda-env/riscv-tools
+./example-vlsi -e /home/berkay/Documents/projects/chipyard/vlsi/env.yml  -p example-tools.yml  -p example-asap7.yml  -p /home/berkay/Documents/projects/chipyard/vlsi/build/chipyard.harness.TestHarness.NTTRocketConfig-ChipTop/inputs.yml  -p /home/berkay/Documents/projects/chipyard/vlsi/build/chipyard.harness.TestHarness.NTTRocketConfig-ChipTop/sram_generator-output.json --obj_dir /home/berkay/Documents/projects/chipyard/vlsi/build/chipyard.harness.TestHarness.NTTRocketConfig-ChipTop build
+[GDSTK] Unable to open GDSII file for input.
+[96m[<global>] Loading hammer-vlsi libraries and reading settings[0m
+[96m[<global>] Loading technology 'hammer.technology.asap7'[0m
+[33m[<global>] Key technology.asap7.pdk_install_dir has a type str is not yet implemented[0m
+[33m[<global>] Key technology.asap7.stdcell_install_dir has a type str is not yet implemented[0m
+[33m[tech] The install path: /path/to/asap7/asap7PDK_r1p7 does not exist, looked at key technology.asap7.pdk_install_dir[0m
+[96m[tech] Generating GDS for Multi-VT cells using gdstk...[0m
+[91m[tech] GDS patching failed! Check your gdstk, gdspy, and/or ASAP7 PDK installation.[0m
+if [ "../../tests/ntt.riscv" != "none" ] && [ ! -f "../../tests/ntt.riscv" ]; then printf "\n\nBinary ../../tests/ntt.riscv not found\n\n"; exit 1; fi
+
+
+Binary ../../tests/ntt.riscv not found
+
+make: *** [/home/berkay/Documents/projects/chipyard/common.mk:287: ../../tests/ntt.riscv.check-exists] Error 1

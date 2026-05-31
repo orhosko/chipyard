@@ -13,7 +13,7 @@ class NttAccelBlackBox(nttN: Int, nttWidth: Int) extends BlackBox(
     "N" -> IntParam(nttN),
     "WIDTH" -> IntParam(nttWidth)
   )) with HasBlackBoxResource {
-  override def desiredName: String = "ntt_poly_mult"
+  override def desiredName: String = "ntt_poly_mult_openroad"
 
   private val addrWidth = log2Ceil(nttN)
 
@@ -37,23 +37,52 @@ class NttAccelBlackBox(nttN: Int, nttWidth: Int) extends BlackBox(
     val debug_read_data = Output(UInt(nttWidth.W))
     val read_addr = Input(UInt(addrWidth.W))
     val read_data = Output(UInt(nttWidth.W))
+    val a_input_mem_we = Output(Bool())
+    val a_input_mem_waddr = Output(UInt(addrWidth.W))
+    val a_input_mem_wdata = Output(UInt(nttWidth.W))
+    val b_input_mem_we = Output(Bool())
+    val b_input_mem_waddr = Output(UInt(addrWidth.W))
+    val b_input_mem_wdata = Output(UInt(nttWidth.W))
+    val input_mem_read_addr = Output(UInt(addrWidth.W))
+    val a_mem_read_data = Input(UInt(nttWidth.W))
+    val b_mem_read_data = Input(UInt(nttWidth.W))
+    val a_ntt_mem_we = Output(Bool())
+    val a_ntt_mem_addr = Output(UInt(addrWidth.W))
+    val a_ntt_mem_wdata = Output(UInt(nttWidth.W))
+    val a_ntt_mem_rdata = Input(UInt(nttWidth.W))
+    val b_ntt_mem_we = Output(Bool())
+    val b_ntt_mem_addr = Output(UInt(addrWidth.W))
+    val b_ntt_mem_wdata = Output(UInt(nttWidth.W))
+    val b_ntt_mem_rdata = Input(UInt(nttWidth.W))
+    val c_ntt_mem_we = Output(Bool())
+    val c_ntt_mem_addr = Output(UInt(addrWidth.W))
+    val c_ntt_mem_wdata = Output(UInt(nttWidth.W))
+    val c_ntt_mem_rdata = Input(UInt(nttWidth.W))
   })
 
-  addResource("/ntt_poly_mult.sv")
+  addResource("/ntt_poly_mult_openroad.sv")
   addResource("/ntt_forward.sv")
   addResource("/ntt_inverse.sv")
-  addResource("/ntt_pointwise_mult.sv")
-  addResource("/ntt_control_parallel.sv")
-  addResource("/ntt_butterfly.sv")
-  addResource("/ntt_butterfly_inverse.sv")
-  addResource("/coeff_ram.sv")
-  addResource("/mod_add.sv")
-  addResource("/mod_sub.sv")
-  addResource("/mod_mult.sv")
-  addResource("/barrett_reduction.sv")
-  addResource("/montgomery_reduction.sv")
-  addResource("/twiddle_rom.sv")
-  addResource("/inverse_twiddle_rom.sv")
+  addResource("/ntt_cg_address_gen.v")
+  addResource("/ntt_bank_switch.v")
+  addResource("/ntt_coeff_banks.v")
+  addResource("/ntt_coeff_bank_single.v")
+  addResource("/twiddle_bram.v")
+  addResource("/twiddle_bram_multiport.v")
+  addResource("/bram_tdp.v")
+  addResource("/ntt_pointwise_mult.v")
+  addResource("/ntt_control_parallel.v")
+  addResource("/ntt_butterfly.v")
+  addResource("/ntt_butterfly_inverse.v")
+  addResource("/coeff_ram.v")
+  addResource("/mod_add.v")
+  addResource("/mod_sub.v")
+  addResource("/mod_mult.v")
+  addResource("/barrett_reduction.v")
+  addResource("/barrett_mult.v")
+  addResource("/montgomery_reduction.v")
+  addResource("/twiddle_rom.v")
+  addResource("/inverse_twiddle_rom.v")
 }
 
 class NttRoCC(opcodes: OpcodeSet)(implicit p: Parameters) extends LazyRoCC(opcodes) {
@@ -62,7 +91,7 @@ class NttRoCC(opcodes: OpcodeSet)(implicit p: Parameters) extends LazyRoCC(opcod
 
 class NttRoCCModuleImp(outer: NttRoCC)(implicit p: Parameters) extends LazyRoCCModuleImp(outer)
   with HasCoreParameters {
-  private val nttN = 256
+  private val nttN = 4096
   private val nttWidth = 32
   private val addrWidth = log2Ceil(nttN)
 
@@ -75,9 +104,49 @@ class NttRoCCModuleImp(outer: NttRoCC)(implicit p: Parameters) extends LazyRoCCM
   private val functDebugReadB = 6.U(7.W)
 
   val blackbox = Module(new NttAccelBlackBox(nttN, nttWidth))
+  val aInputMem = SyncReadMem(nttN, UInt(nttWidth.W))
+  val bInputMem = SyncReadMem(nttN, UInt(nttWidth.W))
+  val aNttMem = SyncReadMem(nttN, UInt(nttWidth.W))
+  val bNttMem = SyncReadMem(nttN, UInt(nttWidth.W))
+  val cNttMem = SyncReadMem(nttN, UInt(nttWidth.W))
+  aInputMem.suggestName("ntt_a_input_mem")
+  bInputMem.suggestName("ntt_b_input_mem")
+  aNttMem.suggestName("ntt_a_ntt_mem")
+  bNttMem.suggestName("ntt_b_ntt_mem")
+  cNttMem.suggestName("ntt_c_ntt_mem")
 
   blackbox.io.clk := clock
   blackbox.io.rst_n := !reset.asBool
+  blackbox.io.a_mem_read_data := aInputMem.readWrite(
+    Mux(blackbox.io.a_input_mem_we, blackbox.io.a_input_mem_waddr, blackbox.io.input_mem_read_addr),
+    blackbox.io.a_input_mem_wdata,
+    true.B,
+    blackbox.io.a_input_mem_we
+  )
+  blackbox.io.b_mem_read_data := bInputMem.readWrite(
+    Mux(blackbox.io.b_input_mem_we, blackbox.io.b_input_mem_waddr, blackbox.io.input_mem_read_addr),
+    blackbox.io.b_input_mem_wdata,
+    true.B,
+    blackbox.io.b_input_mem_we
+  )
+  blackbox.io.a_ntt_mem_rdata := aNttMem.readWrite(
+    blackbox.io.a_ntt_mem_addr,
+    blackbox.io.a_ntt_mem_wdata,
+    true.B,
+    blackbox.io.a_ntt_mem_we
+  )
+  blackbox.io.b_ntt_mem_rdata := bNttMem.readWrite(
+    blackbox.io.b_ntt_mem_addr,
+    blackbox.io.b_ntt_mem_wdata,
+    true.B,
+    blackbox.io.b_ntt_mem_we
+  )
+  blackbox.io.c_ntt_mem_rdata := cNttMem.readWrite(
+    blackbox.io.c_ntt_mem_addr,
+    blackbox.io.c_ntt_mem_wdata,
+    true.B,
+    blackbox.io.c_ntt_mem_we
+  )
 
   val cmd = Queue(io.cmd)
   val respValidReg = RegInit(false.B)
