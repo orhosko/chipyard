@@ -65,6 +65,23 @@ all: drc lvs
 #########################################################################################
 include $(base_dir)/common.mk
 
+NTT_ACC_FILELIST ?= $(base_dir)/generators/ntt-acc/ntt-acc.vlsi.f
+NTT_ACC_SV2V_FILELIST ?= $(vlsi_dir)/sv2v-rtl/ntt-acc.sv2v.f
+SRAM22_VSRC_FILELIST ?= $(vlsi_dir)/sram22-vsrc.f
+
+ifneq (,$(ENABLE_YOSYS_FLOW))
+EXT_FILELISTS += $(NTT_ACC_SV2V_FILELIST)
+$(NTT_ACC_SV2V_FILELIST): $(NTT_ACC_FILELIST)
+	mkdir -p $(dir $@)
+	cp -f $< $@
+else
+EXT_FILELISTS += $(NTT_ACC_FILELIST)
+endif
+
+ifneq ($(wildcard $(SRAM22_VSRC_FILELIST)),)
+EXT_FILELISTS += $(SRAM22_VSRC_FILELIST)
+endif
+
 #########################################################################################
 # process RTL
 #########################################################################################
@@ -83,9 +100,11 @@ ifneq ($(CUSTOM_VLOG), )
 else
 	cat $(TOP_MODS_FILELIST) | sort -u > $(VLSI_RTL)
 	echo $(TOP_SMEMS_FILE) >> $(VLSI_RTL)
-ifneq ($(EXT_FILELISTS),)
+ifeq ($(EXT_FILELISTS),)
+else
 	cat $(EXT_FILELISTS) >> $(VLSI_RTL)
 endif
+
 endif
 
 #########################################################################################
@@ -117,7 +136,13 @@ $(SRAM_CONF): $(SRAM_GENERATOR_CONF)
 SYN_CONF = $(OBJ_DIR)/inputs.yml
 GENERATED_CONFS = $(SYN_CONF)
 ifeq ($(CUSTOM_VLOG), )
+ifneq ($(findstring --force-compile,$(TOP_MACROCOMPILER_MODE)),)
 	GENERATED_CONFS += $(SRAM_CONF)
+else
+ifeq ($(findstring synflops,$(TOP_MACROCOMPILER_MODE)),)
+	GENERATED_CONFS += $(SRAM_CONF)
+endif
+endif
 endif
 
 $(SYN_CONF): $(VLSI_RTL)

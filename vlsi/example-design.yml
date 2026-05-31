@@ -28,8 +28,8 @@ vlsi.inputs.placement_constraints:
     type: toplevel
     x: 0
     y: 0
-    width: 300
-    height: 300
+    width: 20000
+    height: 20000
     margins:
       left: 0
       right: 0

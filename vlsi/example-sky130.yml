@@ -22,51 +22,19 @@ vlsi.inputs.clocks: [
 vlsi.core.build_system: make
 
 
-# Placement Constraints
+# Placement Constraints (synflops mode - no SRAM macros)
 vlsi.inputs.placement_constraints:
   - path: "ChipTop"
     type: toplevel
     x: 0
     y: 0
-    width: 3588
-    height: 2992
+    width: 20000
+    height: 20000
     margins:
       left: 10.12
       right: 10.12
       top: 10.88
       bottom: 10.88
-
-  # Place SRAM memory instances
-  # data cache
-  - path: "ChipTop/system/tile_prci_domain/element_reset_domain_rockettile/dcache/data/rockettile_dcache_data_arrays_0/rockettile_dcache_data_arrays_0_ext/mem_0_0"
-    type: hardmacro
-    x: 49.68
-    y: 149.6
-    orientation: r90
-  - path: "ChipTop/system/tile_prci_domain/element_reset_domain_rockettile/dcache/data/rockettile_dcache_data_arrays_1/rockettile_dcache_data_arrays_0_ext/mem_0_0"
-    type: hardmacro
-    x: 49.68
-    y: 748
-    orientation: r90
-
-  # tag array
-  - path: "ChipTop/system/tile_prci_domain/element_reset_domain_rockettile/frontend/icache/rockettile_icache_tag_array_0/rockettile_icache_tag_array_0_ext/mem_0_0"
-    type: hardmacro
-    x: 2612.8
-    y: 1033.6
-    orientation: mx90
-
-  # instruction cache
-  - path: "ChipTop/system/tile_prci_domain/element_reset_domain_rockettile/frontend/icache/rockettile_icache_data_arrays_0_0/rockettile_icache_data_arrays_0_0_ext/mem_0_0"
-    type: hardmacro
-    x: 2612.8
-    y: 149.6
-    orientation: mx90
-  - path: "ChipTop/system/tile_prci_domain/element_reset_domain_rockettile/frontend/icache/rockettile_icache_data_arrays_1_0/rockettile_icache_data_arrays_0_0_ext/mem_0_0"
-    type: hardmacro
-    x: 2612.8
-    y: 598.4
-    orientation: mx90
 
 
 # Power Straps

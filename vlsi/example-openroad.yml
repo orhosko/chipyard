@@ -9,6 +9,8 @@ lvs.netgen.netgen_bin: /home/berkay/.conda-signoff/bin/netgen
 vlsi.core.build_system: make
 # Synthesis: Yosys
 vlsi.core.synthesis_tool: "hammer.synthesis.yosys"
+# Enable SystemVerilog parsing for Yosys
+synthesis.yosys.read_verilog_flags: "-sv"
 # Place-and-Route: OpenROAD
 vlsi.core.par_tool: "hammer.par.openroad"
 # DRC: KLayout or Magic (comment other one out)
