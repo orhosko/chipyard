@@ -1,0 +1,31 @@
+modified   src/main/scala/shell/xilinx/NexysVideoShell.scala
+@@ -366,7 +366,8 @@ class NexysVideoShell()(implicit p: Parameters) extends NexysVideoShellBasicOver
+
+     override def provideImplicitClockToLazyChildren = true
+     val reset = IO(Input(Bool()))
+-    xdc.addBoardPin(reset, "reset")
++    xdc.addPackagePin(reset, "G4")
++    xdc.addIOStandard(reset, "LVCMOS15")
+
+     val reset_ibuf = Module(new IBUF)
+     reset_ibuf.io.I := reset
+@@ -400,7 +401,8 @@ class NexysVideoShellGPIOPMOD()(implicit p: Parameters) extends NexysVideoShellB
+
+     override def provideImplicitClockToLazyChildren = true
+     val reset = IO(Input(Bool()))
+-    xdc.addBoardPin(reset, "reset")
++    xdc.addPackagePin(reset, "G4")
++    xdc.addIOStandard(reset, "LVCMOS15")
+
+     val reset_ibuf = Module(new IBUF)
+     reset_ibuf.io.I := reset
+modified   xilinx/arty_a7_100/tcl/board.tcl
+@@ -1,5 +1,5 @@
+ # See LICENSE for license details.
+ set name {arty-a7-100}
+-set part_fpga {xc7a100ticsg324-1L}
+-set part_board {digilentinc.com:arty-a7-100:part0:1.1}
++set part_fpga {xc7a100tcsg324-1}
++set part_board {}
+ set bootrom_inst {rom}
+modified   xilinx/nexys_video/tcl/board.tcl
